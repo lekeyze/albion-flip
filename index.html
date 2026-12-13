@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!--
+  ALBION FLIP - index.html : structure de la page.
+  Le comportement est dans app.js, l'apparence dans style.css,
+  la liste des objets dans items.js.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Politique de sécurité (CSP) : le navigateur n'exécute que les scripts de ce site,
+     et ne contacte que l'API Albion Online Data et le serveur d'icônes officiel.
+     manifest-src / worker-src : autorisent le fichier d'installation (manifest.json)
+     et le service worker (sw.js) de ce site uniquement. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://render.albiononline.com; connect-src https://europe.albion-online-data.com https://west.albion-online-data.com https://east.albion-online-data.com; base-uri 'none'; form-action 'none'; manifest-src 'self'; worker-src 'self'">
+<!-- N'envoie pas l'adresse de la page aux sites contactés. -->
+<meta name="referrer" content="no-referrer">
+<title>Albion Flip</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="icon.png">
+<!-- Installation comme application (PC, Android, iPhone) -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e1015">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Albion Flip">
+</head>
+<body>
+<!-- Bandeau du haut : logo, titre et état de la mise à jour -->
+<header>
+  <div class="brand">
+    <img src="icon-192.png" alt="" width="40" height="40">
+    <div>
+      <h1>Albion Flip</h1>
+      <p class="tagline">Achète bas, revends haut</p>
+    </div>
+  </div>
+  <div id="status" class="status" role="status" aria-live="polite">Démarrage…</div>
+</header>
+
+<main>
+<!-- Message caché automatiquement par app.js quand tout fonctionne -->
+<p id="nojs" class="warn">Si ce message reste affiché, recharge la page ou active JavaScript.</p>
+
+<!-- Panneau des réglages. Les valeurs des listes sont vérifiées par app.js. -->
+<section class="panel" aria-label="Réglages">
+  <!-- Réglages principaux, toujours visibles -->
+  <div class="grid">
+    <label>Serveur
+      <select id="region">
+        <option value="europe">Europe</option>
+        <option value="west">Amériques</option>
+        <option value="east">Asie</option>
+      </select>
+    </label>
+    <!-- Rempli automatiquement par app.js à partir de items.js -->
+    <label>Catégorie <select id="category"></select></label>
+    <label>Tier
+      <select id="tier">
+        <option value="0">Tous</option>
+        <option value="4">T4</option><option value="5">T5</option><option value="6">T6</option>
+        <option value="7">T7</option><option value="8">T8</option>
+        <option value="2">T2</option><option value="3">T3</option>
+      </select>
+    </label>
+    <label>Enchantement
+      <select id="enchant">
+        <option value="-1">Tous</option>
+        <option value="0">.0</option><option value="1">.1</option><option value="2">.2</option>
+        <option value="3">.3</option><option value="4">.4</option>
+      </select>
+    </label>
+    <label>Trier par
+      <select id="sort">
+        <option value="roi">Rentabilité (%)</option>
+        <option value="profit">Profit par objet</option>
+      </select>
+    </label>
+    <label>Rechercher
+      <input id="search" type="search" maxlength="50" autocomplete="off" spellcheck="false" placeholder="ex. sac, cape…">
+    </label>
+  </div>
+
+  <!-- Réglages avancés, repliés par défaut pour garder l'écran simple -->
+  <details class="more">
+    <summary>Plus de réglages</summary>
+    <div class="grid">
+      <label>Qualité
+        <select id="quality">
+          <option value="1">Normale</option><option value="2">Bonne</option><option value="3">Remarquable</option>
+          <option value="4">Excellente</option><option value="5">Chef-d'œuvre</option>
+        </select>
+      </label>
+      <label>Revente
+        <select id="mode">
+          <option value="instant">Vente immédiate</option>
+          <option value="order">Ordre de vente</option>
+        </select>
+      </label>
+      <label>Profit min. (argent)
+        <input id="minProfit" type="number" min="0" max="100000000" step="100" inputmode="numeric">
+      </label>
+      <label>Rentabilité min. (%)
+        <input id="minRoi" type="number" min="0" max="1000" step="1" inputmode="numeric">
+      </label>
+      <label>Âge max. des prix (min)
+        <input id="maxAge" type="number" min="1" max="1440" step="1" inputmode="numeric">
+      </label>
+      <label class="switch"><input id="premium" type="checkbox"><span>Premium</span></label>
+    </div>
+    <fieldset class="cities">
+      <legend>Villes</legend>
+      <div id="cities"></div> <!-- boutons des villes créés par app.js -->
+    </fieldset>
+  </details>
+</section>
+
+<p class="hint">Achète dans la première ville, revends dans la seconde. Les prix viennent des joueurs : vérifie toujours en jeu avant d'acheter.</p>
+
+<!-- Tableau des opportunités, rempli par app.js environ chaque seconde -->
+<div class="tablewrap">
+<table>
+  <thead>
+    <tr>
+      <th scope="col">Objet</th>
+      <th scope="col">Acheter à</th>
+      <th scope="col" class="arrow" aria-hidden="true"></th>
+      <th scope="col">Revendre à</th>
+      <th scope="col" class="num">Profit / unité</th>
+      <th scope="col" class="num">Rentabilité</th>
+    </tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+<p id="empty" class="empty">Chargement des prix…</p>
+</div>
+</main>
+
+<footer>Données : <a href="https://www.albion-online-data.com/" rel="noopener noreferrer" target="_blank">Albion Online Data Project</a>. Site non officiel, sans lien avec Sandbox Interactive.</footer>
+
+<!-- Scripts : d'abord la liste des objets, puis le programme -->
+<script src="items.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
